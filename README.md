@@ -4,9 +4,7 @@
 
 **霓虹街区**是一座可在浏览器中探索的程序化 3D 街区微缩景观：雨夜里，车辆穿过招牌与路灯，水面映出一城倒影。它面向喜欢城市氛围、交互式数字场景与程序化图形的观众；无需账号或服务端，打开网页即可体验。
 
-**在线体验：** <https://sovlyn.github.io/neon_street_deepseek/>（GitHub Pages 项目站点，由 GitHub Actions 部署；上线状态尚待负责人核验。）
-
-<!-- VERIFY: deployment & CI evidence filled by lead -->
+**在线体验：** <https://sovlyn.github.io/neon_street_deepseek/>（GitHub Pages 项目站点，由 GitHub Actions 部署；已于 2026-12-14 完成线上核验。）
 
 ## 项目一览
 
@@ -196,9 +194,42 @@ npm run build:all  # npm run wasm + npm run build
 - `npm run build`：Vite 生产构建成功（JS 约 691 KB / gzip 188 KB，另有字体与 WASM 资产）。
 - `npx playwright test`：6 项 E2E 测试通过（headless Chromium + SwiftShader，约 1.9 分钟），覆盖 wasm 初始化、canvas 渲染输出、时间/自动循环、色板/天气/预设、三类点击交互与悬停提示、URL 状态恢复、摄影模式暂停与 PNG 导出、换街、FX 开关与分享链接。
 
-<!-- VERIFY: CI / Pages online evidence & final commit hash filled by lead -->
+**CI 与 Pages（2026-12-14，功能提交 `65d4f9a`）：**
 
-CI 运行记录、GitHub Pages 线上地址核验与最终 commit hash 由负责人根据实际 Actions 运行结果补充；本仓库不预先宣称未完成的部署结果。
+- CI 运行 [#49302541763](https://github.com/SovLyn/neon_street_deepseek/actions/runs/49302541763)：**success**。依次通过 `cargo test`、`npm ci`、`npm run wasm`、`npm run typecheck`、`npm test`（22 项）、`npm run build`、Chromium 安装与 `npm run test:e2e`（6 项）。
+- Pages 部署运行 [#49302541909](https://github.com/SovLyn/neon_street_deepseek/actions/runs/49302541909)：**success**（构建 → 上传 Pages artifact → `actions/deploy-pages`）。
+- 线上核验（<https://sovlyn.github.io/neon_street_deepseek/>，HTTP 200，headless Chromium 1280×800 + SwiftShader）：
+  - 页面约 6.3 秒进入就绪；WASM 资产 `assets/neon_core_bg-*.wasm` 返回 200 并成功初始化（车辆/行人/时间状态正常运行）。
+  - 分享 URL 恢复：`?seed=7391&time=5.8&weather=snow&theme=acid` 完整还原种子、时间、天气与色板；`data-theme="acid"`、`--accent: #B8FF3D`。
+  - Canvas 像素采样非空（平均亮度 46，峰值 674），无 console / page 错误。
+  - 三类悬停与点击交互生效：招牌闪烁、路灯开关、水面涟漪（统计 1/1/1）；提示文案正确。
+  - 预设切换 `dusk-soda` → `time=18.1, weather=mist, theme=miami`，URL 同步为 `?seed=7391&time=18.1&weather=mist&theme=miami`。
+  - 摄影模式暂停/退出正常；PNG 导出 `neon-street-7391-1806.png` 大小 2,051,235 字节，PNG 签名 `89504e47` 正确。
+  - 换街后 `seed` 由 7391 变为 5603，`block.seed` 与 URL 同步；默认首页恢复为 `seed=4821 / 22.7 / rain / noir / rain-noir`。
+
+> 注：2026-12-14 后续仅追加了文档与验证记录更新；应用功能与构建产物未再变动，因此以上线上核验对应功能提交 `65d4f9a`。
+
+## 制作与 AI 协作说明
+
+本项目由主模型（DeepSeek Flash）负责美术方向、契约、集成与验证；实现任务下发给子代理完成，所有子代理均使用 OpenAI 提供商模型，全程**未调用** `gpt-6.3-astra`。
+
+| 任务 | 模型 | 档位 | 说明 |
+|---|---|---|---|
+| Rust/WASM 模拟核心 | `gpt-6.2-sol` | high | 高价值算法与模拟核心，选最强可用通用档 |
+| 湿路面/反射/水体着色器 | `gpt-6.2-sol` | high | 复杂平面反射与 GLSL，高价值环节 |
+| 代码评审（只读） | `gpt-6.2-sol` | high | 独立审查正确性与部署风险 |
+| 场景建筑/天空/街具 | `gpt-6.1-sol` | high | 大体量视觉模块，需较好工程能力 |
+| 霓虹招牌系统 | `gpt-6.1-sol` | high | Canvas 排版与交互反馈，审美相关 |
+| 行人/雨雪/彩蛋 | `gpt-6.1-sol` | high | 多子系统动画模块 |
+| HUD 界面 | `gpt-6.1-sol` | high | 编辑感 UI 与响应式细节 |
+| QA 测试（WASM + E2E） | `gpt-6.1-sol` | high | 真实 WASM 与浏览器端到端验证 |
+| 车流/信号灯/拖尾 | `gpt-6-sol` | medium | 中等复杂度视觉模块，性价比档 |
+| 后处理 Bloom/完成通道 | `gpt-6-sol` | medium | 参数与管线集成，中等复杂度 |
+| 构建/CI/Pages 脚手架 | `gpt-6-luna` | medium | 机械性配置与工作流 |
+| 主题/预设/URL 状态 | `gpt-6-luna` | medium | 按规格转录数据与纯函数 |
+| 文档（README/TODO/许可） | `gpt-6-luna` | medium | 文档整理与核对 |
+
+说明：构建与状态两个任务最初尝试 `gpt-5.4-mini`，因当前 OpenAI（Codex/ChatGPT）账号目录不提供该模型而立即失败（未消耗 token），随即改用 `gpt-6-luna`；未发生额度耗尽。
 
 ## 已知限制与非目标
 
