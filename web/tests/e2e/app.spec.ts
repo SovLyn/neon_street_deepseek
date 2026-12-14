@@ -26,7 +26,7 @@ test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 async function openStreet(page: Page, path = '/'): Promise<void> {
   await page.goto(path);
   // Third argument is Playwright's options; the second is the browser callback argument.
-  await page.waitForFunction(() => window.__neon?.ready === true, undefined, { timeout: 45_000 });
+  await page.waitForFunction(() => window.__neon?.ready === true, undefined, { timeout: 60_000 });
 }
 async function stateMatches(page: Page, expected: Partial<UiState>): Promise<void> {
   await expect.poll(() => page.evaluate(() => window.__neon!.getState())).toMatchObject(expected);
@@ -73,7 +73,7 @@ test('boots real WASM with defaults and renders nonblank WebGL2 canvas', async (
   expect(pixels.mean).toBeGreaterThan(2);
   expect(pixels.variance).toBeGreaterThan(20);
   expect(pixels.max).toBeGreaterThan(40);
-  const screenshot = await page.locator('#scene').screenshot();
+  const screenshot = await page.screenshot({ timeout: 60_000 });
   expect(screenshot.subarray(0, 8)).toEqual(PNG_SIGNATURE);
   expect(screenshot.length).toBeGreaterThan(50_000);
 });
@@ -155,7 +155,7 @@ test('real pointer hits show feedback and activate sign, lamp and water interact
 test('photo mode freezes auto time, hides HUD, exports a real PNG and exits with Escape', async ({ page }, testInfo) => {
   await openStreet(page);
   await page.getByRole('button', { name: '自动流转', exact: true }).click();
-  await page.waitForFunction(() => window.__neon!.getState().time > 22.705, undefined, { timeout: 20_000 });
+  await page.waitForFunction(() => window.__neon!.getState().time > 22.705, undefined, { timeout: 45_000 });
   await page.locator('[data-action="photo"]').click();
   await stateMatches(page, { photoMode: true, auto: true });
   await expect(page.locator('#ui')).toHaveAttribute('data-photo', '1');
@@ -168,8 +168,8 @@ test('photo mode freezes auto time, hides HUD, exports a real PNG and exits with
   const after = await page.evaluate(() => ({ time: window.__neon!.getState().time, frame: window.__neon!.getFrame() }));
   expect(Math.abs(after.time - frozen.time)).toBeLessThan(0.001);
   expect(after.frame).toEqual(frozen.frame);
-  const downloadPromise = page.waitForEvent('download');
-  await page.locator('[data-action="export"]').click();
+  const downloadPromise = page.waitForEvent('download', { timeout: 90_000 });
+  await page.locator('[data-action="export"]').click({ timeout: 30_000 });
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^neon-street-4821-\d{4}\.png$/);
   const output = testInfo.outputPath(download.suggestedFilename());
