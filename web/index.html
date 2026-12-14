@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="雨落成河，灯起成街。一座可以亲手搅动夜色的运河霓虹街区，探索昼夜、天气与四种城市色板。" />
+    <meta name="theme-color" content="#060911" />
+    <title>霓虹街区 · NEON STREET BLOCK</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #060911; }
+      #stage, #scene { position: fixed; inset: 0; width: 100%; height: 100%; }
+      #scene { display: block; outline: none; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="scene" aria-label="霓虹街区三维场景"></canvas></div>
+    <div id="ui"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

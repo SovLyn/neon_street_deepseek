@@ -1,1 +1,11 @@
-/target
+target/
+web/node_modules/
+web/dist/
+web/src/wasm/pkg/
+web/test-results/
+web/playwright-report/
+web/blob-report/
+web/.vite/
+.pi-loop.json.lock
+.DS_Store
+*.log
